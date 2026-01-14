@@ -1,4 +1,4 @@
-import { Controller, Post, Param, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Param, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Order, OrderStatus } from '../../entities/order.entity';
@@ -11,6 +11,14 @@ export class OrdersController {
     private readonly orderRepository: Repository<Order>,
     private readonly shopifyService: ShopifyService,
   ) {}
+
+  @Get()
+  async getOrders() {
+    return this.orderRepository.find({
+      relations: ['lineItems'],
+      order: { createdAt: 'DESC' },
+    });
+  }
 
   @Post(':id/fulfill')
   async fulfillOrder(@Param('id') id: string) {
