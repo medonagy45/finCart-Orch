@@ -1,11 +1,15 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BullModule } from '@nestjs/bullmq';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { IdempotencyLog } from './entities/idempotency-log.entity';
 import { OrderLineItem } from './entities/order-line-item.entity';
 import { Order } from './entities/order.entity';
 import { SyncEvent } from './entities/sync-event.entity';
+import { WebhookModule } from './modules/webhook/webhook.module';
+import { ShopifyModule } from './modules/shopify/shopify.module';
+import { OrdersModule } from './modules/orders/orders.module';
 
 @Module({
   imports: [
@@ -20,6 +24,15 @@ import { SyncEvent } from './entities/sync-event.entity';
       synchronize: true, // For development only
       logging: true,
     }),
+    BullModule.forRoot({
+      connection: {
+        host: 'localhost',
+        port: 6379,
+      },
+    }),
+    WebhookModule,
+    ShopifyModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
