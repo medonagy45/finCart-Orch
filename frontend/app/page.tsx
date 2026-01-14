@@ -22,21 +22,43 @@ interface Order {
 export default function Home() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const [conflictDetected, setConflictDetected] = useState(false);
+
+  const fetchOrders = async () => {
+    try {
+      const response = await api.get('/orders');
+      setOrders(response.data);
+    } catch (error) {
+      console.error('Failed to fetch orders', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const response = await api.get('/orders');
-        setOrders(response.data);
-      } catch (error) {
-        console.error('Failed to fetch orders', error);
-      } finally {
-        setLoading(false);
+    fetchOrders();
+
+    const eventSource = new EventSource('http://localhost:3000/events/sse');
+    
+    eventSource.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      console.log('Received SSE:', data);
+      
+      // If we are editing the order that just got updated
+      if (data.orderId === editingOrderId) {
+        setConflictDetected(true);
       }
+      
+      // Refresh list to show latest data
+      fetchOrders();
     };
 
-    fetchOrders();
-  }, []);
+    return () => {
+      eventSource.close();
+    };
+  }, [editingOrderId]); // Re-subscribe if editing state changes to ensure closure captures latest state?
+                        // Actually, capturing editingOrderId in closure or ref is better, but simple re-sub works for this demo.
 
   const calculateTotal = (lineItems: OrderLineItem[]) => {
     return lineItems.reduce((acc, item) => {

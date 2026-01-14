@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Order, OrderStatus } from '../../entities/order.entity';
 import { Repository, DataSource } from 'typeorm';
 import { OrderLineItem } from '../../entities/order-line-item.entity';
+import { EventsService } from '../events/events.service';
 
 @Processor('shopify-sync')
 export class WebhookProcessor extends WorkerHost {
@@ -14,6 +15,7 @@ export class WebhookProcessor extends WorkerHost {
     @InjectRepository(Order)
     private readonly orderRepository: Repository<Order>,
     private readonly dataSource: DataSource,
+    private readonly eventsService: EventsService,
   ) {
     super();
   }

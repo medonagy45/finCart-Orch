@@ -10,6 +10,7 @@ import { SyncEvent } from './entities/sync-event.entity';
 import { WebhookModule } from './modules/webhook/webhook.module';
 import { ShopifyModule } from './modules/shopify/shopify.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { EventsModule } from './modules/events/events.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { OrdersModule } from './modules/orders/orders.module';
     WebhookModule,
     ShopifyModule,
     OrdersModule,
+    EventsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

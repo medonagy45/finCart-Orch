@@ -6,10 +6,12 @@ import { WebhookProcessor } from './webhook.processor';
 import { IdempotencyLog } from '../../entities/idempotency-log.entity';
 import { Order } from '../../entities/order.entity';
 import { OrderLineItem } from '../../entities/order-line-item.entity';
+import { EventsModule } from '../events/events.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([IdempotencyLog, Order, OrderLineItem]),
+    EventsModule,
     BullModule.registerQueue({
       name: 'shopify-sync',
     }),
